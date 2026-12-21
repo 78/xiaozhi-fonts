@@ -13,6 +13,21 @@ SPEC.loader.exec_module(BUILD)
 
 
 class BuildTest(unittest.TestCase):
+    def test_basic_covers_default_chinese_wake_hint(self):
+        template = "说「%s」就能唤醒我。"
+        with tempfile.TemporaryDirectory() as directory:
+            locale = Path(directory) / "zh-CN"
+            locale.mkdir()
+            (locale / "language.json").write_text(json.dumps({
+                "strings": {"WAKE_WORD_HINT": template}
+            }), encoding="utf-8")
+            requested = BUILD.build_basic_charset(Path(directory))
+        expected = set(map(ord, template % "你好小智"))
+        self.assertFalse(expected - requested)
+        for name in ("basic-requested", "basic", "common"):
+            charset = json.loads((ROOT / "charsets" / f"{name}.json").read_text(encoding="utf-8"))
+            self.assertFalse(expected - set(charset["codepoints"]), name)
+
     def test_bundle_id_is_explicit(self):
         manifest = json.loads((ROOT / "manifest.json").read_text(encoding="utf-8"))
         self.assertEqual(BUILD.font_bundle_id(manifest), "noto-v1")

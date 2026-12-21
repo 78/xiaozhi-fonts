@@ -94,6 +94,8 @@ def collect_strings(value) -> str:
 
 def build_basic_charset(locale_dir: Path) -> set[int]:
     codepoints = set(range(0x20, 0x7F)) | set(range(0xA1, 0x100))
+    # The startup hint substitutes a model name at runtime, outside language.json.
+    codepoints.update(map(ord, "你好小智"))
     for path in sorted(locale_dir.glob("*/language.json")):
         payload = load_json(path)
         text = collect_strings(payload.get("strings", payload))
